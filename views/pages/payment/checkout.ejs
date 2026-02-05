@@ -1,0 +1,230 @@
+<!-- Payment Checkout Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">Complete Payment</h1>
+        <p class="page-subtitle">Secure checkout for order #<%= order.orderNumber %></p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="checkout-grid">
+            <!-- Payment Section -->
+            <div class="checkout-main">
+                <div class="card checkout-card">
+                    <div class="card-header">
+                        <h3 class="card-title">💳 Payment Method</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="payment-gateway">
+                            <div class="gateway-logo">
+                                <span class="razorpay-badge">Razorpay</span>
+                            </div>
+                            <p class="gateway-description">
+                                Pay securely using Credit/Debit Card, UPI, Net Banking, or Wallet
+                            </p>
+                        </div>
+                        
+                        <div class="payment-options">
+                            <div class="payment-option">
+                                <span class="option-icon">💳</span>
+                                <span class="option-name">Cards</span>
+                            </div>
+                            <div class="payment-option">
+                                <span class="option-icon">📱</span>
+                                <span class="option-name">UPI</span>
+                            </div>
+                            <div class="payment-option">
+                                <span class="option-icon">🏦</span>
+                                <span class="option-name">Net Banking</span>
+                            </div>
+                            <div class="payment-option">
+                                <span class="option-icon">👛</span>
+                                <span class="option-name">Wallets</span>
+                            </div>
+                        </div>
+                        
+                        <button id="payButton" class="btn btn-primary btn-block btn-lg">
+                            Pay ₹<%= order.totalAmount.toLocaleString('en-IN') %>
+                        </button>
+                        
+                        <p class="payment-security">
+                            <span class="lock-icon">🔒</span>
+                            Your payment is secured with 256-bit encryption
+                        </p>
+                    </div>
+                </div>
+                
+                <% if (demoMode) { %>
+                <div class="test-mode-notice" style="border-color: #10b981; background: #d1fae5;">
+                    <h4>🎮 Demo Mode Active</h4>
+                    <p>Razorpay is not configured. Click the pay button above to simulate a successful payment.</p>
+                    <p style="margin-top: 8px;"><strong>Note:</strong> To enable real payments, add your Razorpay test keys to the .env file.</p>
+                </div>
+                <% } else { %>
+                <div class="test-mode-notice">
+                    <h4>🧪 Test Mode</h4>
+                    <p>This is running in test mode. Use the following test credentials:</p>
+                    <ul>
+                        <li><strong>Card:</strong> 4111 1111 1111 1111, Expiry: Any future date, CVV: Any 3 digits</li>
+                        <li><strong>UPI:</strong> success@razorpay (for successful payment)</li>
+                    </ul>
+                </div>
+                <% } %>
+            </div>
+            
+            <!-- Order Summary -->
+            <aside class="checkout-sidebar">
+                <div class="summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+                    
+                    <div class="summary-order">
+                        <span class="order-number">#<%= order.orderNumber %></span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <div class="item-info">
+                            <h4 class="item-name"><%= order.crop.displayName %></h4>
+                            <p class="item-seller">from <%= order.farmer.name %></p>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row">
+                        <span>Quantity</span>
+                        <span><%= order.quantity %> <%= order.unit %></span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Price per <%= order.unit %></span>
+                        <span>₹<%= order.pricePerUnit.toLocaleString('en-IN') %></span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row subtotal">
+                        <span>Subtotal</span>
+                        <span>₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                    </div>
+                    
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                    </div>
+                    
+                    <div class="delivery-info">
+                        <h4 class="delivery-title">📍 Delivery To</h4>
+                        <p class="delivery-address">
+                            <%= order.deliveryAddress.street %><br>
+                            <%= order.deliveryAddress.city %>, <%= order.deliveryAddress.state %><br>
+                            <%= order.deliveryAddress.pincode %>
+                        </p>
+                    </div>
+                </div>
+                
+                <a href="/orders/<%= order._id %>" class="btn btn-outline btn-block">
+                    ← Back to Order
+                </a>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Payment Script -->
+<% if (demoMode) { %>
+<!-- Demo Mode - Simulated Payment -->
+<script>
+    document.getElementById('payButton').addEventListener('click', async function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Processing...';
+        
+        try {
+            const response = await fetch('/payment/demo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    order_id: '<%= order._id %>'
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                window.location.href = '/payment/success/<%= order._id %>';
+            } else {
+                alert('Payment failed: ' + result.message);
+                btn.disabled = false;
+                btn.textContent = 'Pay ₹<%= order.totalAmount.toLocaleString("en-IN") %>';
+            }
+        } catch (error) {
+            console.error('Demo payment error:', error);
+            alert('Something went wrong. Please try again.');
+            btn.disabled = false;
+            btn.textContent = 'Pay ₹<%= order.totalAmount.toLocaleString("en-IN") %>';
+        }
+    });
+</script>
+<% } else { %>
+<!-- Razorpay Integration -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.getElementById('payButton').addEventListener('click', function() {
+        const options = {
+            key: '<%= razorpayKeyId %>',
+            amount: '<%= order.totalAmount * 100 %>',
+            currency: 'INR',
+            name: 'AgriSetu',
+            description: 'Order #<%= order.orderNumber %>',
+            order_id: '<%= razorpayOrderId %>',
+            prefill: {
+                name: '<%= user.name %>',
+                email: '<%= user.email %>',
+                contact: '<%= user.phone || "" %>'
+            },
+            theme: {
+                color: '#2d7a4f'
+            },
+            handler: async function(response) {
+                try {
+                    // Verify payment on server
+                    const verifyResponse = await fetch('/payment/verify', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            order_id: '<%= order._id %>'
+                        })
+                    });
+                    
+                    const result = await verifyResponse.json();
+                    
+                    if (result.success) {
+                        window.location.href = '/payment/success/<%= order._id %>';
+                    } else {
+                        window.location.href = '/payment/failure/<%= order._id %>';
+                    }
+                } catch (error) {
+                    console.error('Payment verification error:', error);
+                    window.location.href = '/payment/failure/<%= order._id %>';
+                }
+            },
+            modal: {
+                ondismiss: function() {
+                    console.log('Payment cancelled');
+                }
+            }
+        };
+        
+        const razorpayInstance = new Razorpay(options);
+        razorpayInstance.open();
+    });
+</script>
+<% } %>

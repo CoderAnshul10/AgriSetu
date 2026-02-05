@@ -1,0 +1,114 @@
+<!-- Buyer Orders Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">My Orders</h1>
+        <p class="page-subtitle">Track and manage your purchases</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid stats-grid-four">
+            <div class="stat-card">
+                <div class="stat-icon pending">⏳</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.pending %></span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon paid">💳</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.paid %></span>
+                    <span class="stat-label">Paid</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">✅</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.completed %></span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon total">📦</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.total %></span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="/orders" class="filter-tab <%= currentFilter === 'all' ? 'active' : '' %>">All</a>
+            <a href="/orders?status=pending" class="filter-tab <%= currentFilter === 'pending' ? 'active' : '' %>">Pending</a>
+            <a href="/orders?status=paid" class="filter-tab <%= currentFilter === 'paid' ? 'active' : '' %>">Paid</a>
+            <a href="/orders?status=completed" class="filter-tab <%= currentFilter === 'completed' ? 'active' : '' %>">Completed</a>
+        </div>
+        
+        <% if (orders.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">🛒</div>
+                <h3 class="empty-title">No orders yet</h3>
+                <p class="empty-text">
+                    Start browsing crops and place your first order!
+                </p>
+                <a href="/crops" class="btn btn-primary btn-lg">Browse Crops</a>
+            </div>
+        <% } else { %>
+            <div class="orders-list">
+                <% orders.forEach(order => { %>
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-number">#<%= order.orderNumber %></span>
+                                <span class="order-date">
+                                    <%= new Date(order.createdAt).toLocaleDateString('en-IN', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        year: 'numeric'
+                                    }) %>
+                                </span>
+                            </div>
+                            <span class="order-status status-<%= order.status %>">
+                                <%= order.status.charAt(0).toUpperCase() + order.status.slice(1) %>
+                            </span>
+                        </div>
+                        
+                        <div class="order-body">
+                            <div class="order-crop">
+                                <h4 class="crop-name"><%= order.crop ? order.crop.displayName : 'Crop Deleted' %></h4>
+                                <p class="farmer-name">from <%= order.farmer ? order.farmer.name : 'Unknown' %></p>
+                            </div>
+                            
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <span class="label">Quantity</span>
+                                    <span class="value"><%= order.quantity %> <%= order.unit %></span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Amount</span>
+                                    <span class="value price">₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-footer">
+                            <% if (order.status === 'pending') { %>
+                                <a href="/payment/checkout/<%= order._id %>" class="btn btn-primary btn-sm">
+                                    💳 Pay Now
+                                </a>
+                                <form action="/orders/cancel/<%= order._id %>" method="POST" class="inline-form" onsubmit="return confirm('Cancel this order?');">
+                                    <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                                </form>
+                            <% } %>
+                            <a href="/orders/<%= order._id %>" class="btn btn-outline btn-sm">View Details</a>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</section>

@@ -1,0 +1,16 @@
+<!-- Error Page -->
+<section class="error-page">
+    <div class="container">
+        <div class="error-content">
+            <div class="error-code"><%= errorCode %></div>
+            <h1 class="error-title"><%= errorMessage %></h1>
+            <% if (errorDetails) { %>
+                <p class="error-details"><%= errorDetails %></p>
+            <% } %>
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">Go Home</a>
+                <a href="/crops" class="btn btn-outline">Browse Crops</a>
+            </div>
+        </div>
+    </div>
+</section>

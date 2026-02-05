@@ -1,0 +1,155 @@
+<!-- My Crop Listings (Farmer Dashboard) -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <div class="page-header-content">
+            <div>
+                <h1 class="page-title">My Crop Listings</h1>
+                <p class="page-subtitle">Manage your listed crops</p>
+            </div>
+            <a href="/crops/new" class="btn btn-primary">
+                ➕ Add New Crop
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <% if (crops.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">🌱</div>
+                <h3 class="empty-title">No listings yet</h3>
+                <p class="empty-text">
+                    Start selling by adding your first crop listing. It only takes a minute!
+                </p>
+                <a href="/crops/new" class="btn btn-primary btn-lg">Add Your First Crop</a>
+            </div>
+        <% } else { %>
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-content">
+                        <span class="stat-number"><%= crops.length %></span>
+                        <span class="stat-label">Total Listings</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <span class="stat-number"><%= crops.filter(c => c.isAvailable).length %></span>
+                        <span class="stat-label">Active</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👁️</div>
+                    <div class="stat-content">
+                        <span class="stat-number"><%= crops.reduce((sum, c) => sum + (c.views || 0), 0) %></span>
+                        <span class="stat-label">Total Views</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-content">
+                        <span class="stat-number"><%= crops.reduce((sum, c) => sum + (c.orderCount || 0), 0) %></span>
+                        <span class="stat-label">Orders Received</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Listings Table -->
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Orders</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% crops.forEach(crop => { %>
+                                <tr>
+                                    <td>
+                                        <div class="crop-cell">
+                                            <span class="crop-name"><%= crop.displayName %></span>
+                                            <% if (crop.isOrganic) { %>
+                                                <span class="organic-tag">🌿</span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="category-tag"><%= crop.category %></span>
+                                    </td>
+                                    <td><%= crop.quantity %> <%= crop.unit %></td>
+                                    <td class="price-cell">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></td>
+                                    <td>
+                                        <span class="order-count"><%= crop.orderCount || 0 %></span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge <%= crop.isAvailable ? 'active' : 'inactive' %>">
+                                            <%= crop.isAvailable ? 'Active' : 'Hidden' %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="/crops/details/<%= crop._id %>" class="btn btn-sm btn-outline" title="View">
+                                                👁️
+                                            </a>
+                                            <a href="/crops/edit/<%= crop._id %>" class="btn btn-sm btn-outline" title="Edit">
+                                                ✏️
+                                            </a>
+                                            <button 
+                                                class="btn btn-sm btn-outline toggle-btn" 
+                                                data-id="<%= crop._id %>"
+                                                data-available="<%= crop.isAvailable %>"
+                                                title="<%= crop.isAvailable ? 'Hide' : 'Show' %>"
+                                            >
+                                                <%= crop.isAvailable ? '🙈' : '👁️' %>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Quick Link -->
+            <div class="quick-links">
+                <a href="/orders/received" class="quick-link">
+                    <span class="quick-icon">📋</span>
+                    <span class="quick-text">View Received Orders</span>
+                    <span class="quick-arrow">→</span>
+                </a>
+            </div>
+        <% } %>
+    </div>
+</section>
+
+<script>
+    // Toggle crop availability
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const cropId = this.dataset.id;
+            try {
+                const response = await fetch(`/crops/toggle/${cropId}`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error toggling availability:', error);
+            }
+        });
+    });
+</script>

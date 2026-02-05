@@ -1,0 +1,48 @@
+<!-- Payment Failure Page -->
+<section class="result-section">
+    <div class="container">
+        <div class="result-card failure">
+            <div class="result-icon">
+                <div class="icon-circle failure">
+                    <span class="crossmark">✕</span>
+                </div>
+            </div>
+            
+            <h1 class="result-title">Payment Failed</h1>
+            <p class="result-message">
+                We couldn't process your payment. Please try again.
+            </p>
+            
+            <% if (order) { %>
+                <div class="result-details">
+                    <div class="detail-row">
+                        <span class="label">Order Number</span>
+                        <span class="value">#<%= order.orderNumber %></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Amount</span>
+                        <span class="value">₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                    </div>
+                </div>
+            <% } %>
+            
+            <div class="result-info warning">
+                <p>
+                    <span class="info-icon">ℹ️</span>
+                    If money was debited from your account, it will be refunded within 5-7 business days.
+                </p>
+            </div>
+            
+            <div class="result-actions">
+                <% if (order) { %>
+                    <a href="/payment/checkout/<%= order._id %>" class="btn btn-primary btn-lg">
+                        Try Again
+                    </a>
+                <% } %>
+                <a href="/orders" class="btn btn-outline btn-lg">
+                    View Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

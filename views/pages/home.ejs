@@ -1,0 +1,231 @@
+<!-- Home Page -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    Connect Directly with 
+                    <span class="text-gradient">Farmers & Buyers</span>
+                </h1>
+                <p class="hero-subtitle">
+                    AgriSetu bridges the gap between farmers and buyers, enabling transparent 
+                    crop trading with MSP reference pricing. Get fair prices, direct access, 
+                    and a seamless marketplace experience.
+                </p>
+                <div class="hero-actions">
+                    <% if (locals.user && locals.user.role) { %>
+                        <% if (locals.user.role === 'farmer') { %>
+                            <a href="/crops/my-listings" class="btn btn-primary btn-lg">
+                                My Listings
+                                <span class="btn-icon">→</span>
+                            </a>
+                            <a href="/crops/new" class="btn btn-outline btn-lg">
+                                + Add New Crop
+                            </a>
+                        <% } else if (locals.user.role === 'buyer') { %>
+                            <a href="/crops" class="btn btn-primary btn-lg">
+                                Browse Marketplace
+                                <span class="btn-icon">→</span>
+                            </a>
+                            <a href="/orders" class="btn btn-outline btn-lg">
+                                My Orders
+                            </a>
+                        <% } %>
+                    <% } else { %>
+                        <a href="/auth/register" class="btn btn-primary btn-lg">
+                            Get Started
+                            <span class="btn-icon">→</span>
+                        </a>
+                        <a href="/crops" class="btn btn-outline btn-lg">
+                            Browse Crops
+                        </a>
+                    <% } %>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">100%</span>
+                        <span class="stat-label">Transparent Pricing</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">Direct</span>
+                        <span class="stat-label">Farmer Connection</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">Secure</span>
+                        <span class="stat-label">Payments</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-illustration">
+                    <div class="illustration-card card-1">
+                        <span class="card-emoji">🌾</span>
+                        <span class="card-text">Fresh Wheat</span>
+                        <span class="card-price">₹2,400/quintal</span>
+                    </div>
+                    <div class="illustration-card card-2">
+                        <span class="card-emoji">🌽</span>
+                        <span class="card-text">Organic Maize</span>
+                        <span class="card-price">₹2,350/quintal</span>
+                    </div>
+                    <div class="illustration-card card-3">
+                        <span class="card-emoji">🫘</span>
+                        <span class="card-text">Premium Pulses</span>
+                        <span class="card-price">₹7,800/quintal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section section-light">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">How AgriSetu Works</h2>
+            <p class="section-subtitle">Simple, transparent, and efficient agricultural marketplace</p>
+        </div>
+        
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <div class="step-icon">👤</div>
+                <h3 class="step-title">Register</h3>
+                <p class="step-description">
+                    Sign up as a farmer to list your crops or as a buyer to purchase directly.
+                </p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <div class="step-icon">📝</div>
+                <h3 class="step-title">List or Browse</h3>
+                <p class="step-description">
+                    Farmers list crops with quantity, price, and MSP reference. Buyers browse available listings.
+                </p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <div class="step-icon">🤝</div>
+                <h3 class="step-title">Connect & Order</h3>
+                <p class="step-description">
+                    Buyers place orders directly. No middlemen, no hidden fees.
+                </p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <div class="step-icon">💳</div>
+                <h3 class="step-title">Secure Payment</h3>
+                <p class="step-description">
+                    Complete transactions safely through Razorpay's secure payment gateway.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Why Choose AgriSetu?</h2>
+            <p class="section-subtitle">Empowering farmers with transparency and direct market access</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3 class="feature-title">MSP Reference Pricing</h3>
+                <p class="feature-description">
+                    Every listing shows the reference MSP price, helping farmers and buyers 
+                    make informed decisions. Know the market value before you trade.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <h3 class="feature-title">Direct Connection</h3>
+                <p class="feature-description">
+                    Eliminate middlemen and connect directly. Farmers get better prices, 
+                    buyers get fresh produce at fair rates.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3 class="feature-title">Secure Transactions</h3>
+                <p class="feature-description">
+                    Powered by Razorpay, all payments are secure, tracked, and transparent. 
+                    Your money is protected throughout the transaction.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Easy to Use</h3>
+                <p class="feature-description">
+                    Simple interface designed for everyone. List crops, browse, order, 
+                    and pay – all in a few clicks.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🌿</div>
+                <h3 class="feature-title">Organic Options</h3>
+                <p class="feature-description">
+                    Filter and find organic produce easily. Support sustainable farming 
+                    practices and healthy eating.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Order Tracking</h3>
+                <p class="feature-description">
+                    Track your orders from placement to completion. Stay informed at 
+                    every step of the process.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section section-cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Ready to Start Trading?</h2>
+            <p class="cta-subtitle">
+                Join thousands of farmers and buyers on AgriSetu. 
+                Register now and experience transparent agricultural trade.
+            </p>
+            <div class="cta-actions">
+                <a href="/auth/register" class="btn btn-white btn-lg">
+                    Create Free Account
+                </a>
+                <a href="/crops" class="btn btn-outline-white btn-lg">
+                    Explore Marketplace
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Disclaimer -->
+<section class="section section-disclaimer">
+    <div class="container">
+        <div class="disclaimer-box">
+            <h4 class="disclaimer-title">📋 Important Disclaimer</h4>
+            <p class="disclaimer-text">
+                AgriSetu is a marketplace platform designed to connect farmers with buyers. 
+                The MSP (Minimum Support Price) values displayed are <strong>reference prices only</strong> 
+                and do not represent actual government procurement prices. This platform does not 
+                replace or claim to provide government MSP benefits. Users are advised to verify 
+                current MSP rates through official government sources.
+            </p>
+        </div>
+    </div>
+</section>

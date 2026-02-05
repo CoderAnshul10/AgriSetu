@@ -1,0 +1,200 @@
+<!-- Browse Crops Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">Browse Crops</h1>
+        <p class="page-subtitle">Discover fresh produce directly from farmers</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Filters Bar (Top) -->
+        <div class="filters-bar">
+            <form action="/crops" method="GET" id="filterForm" class="filters-form">
+                <!-- Search -->
+                <div class="filter-item filter-search">
+                    <label class="filter-label">Search</label>
+                    <input 
+                        type="text" 
+                        name="search" 
+                        class="form-input" 
+                        placeholder="Search crops..."
+                        value="<%= filters.search || '' %>"
+                    >
+                </div>
+                
+                <!-- Category -->
+                <div class="filter-item">
+                    <label class="filter-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="all">All Categories</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>>
+                                <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+                
+                <!-- Price Range -->
+                <div class="filter-item filter-price">
+                    <label class="filter-label">Price Range</label>
+                    <div class="price-range">
+                        <input 
+                            type="number" 
+                            name="minPrice" 
+                            class="form-input" 
+                            placeholder="Min"
+                            value="<%= filters.minPrice || '' %>"
+                            min="0"
+                        >
+                        <span class="range-separator">–</span>
+                        <input 
+                            type="number" 
+                            name="maxPrice" 
+                            class="form-input" 
+                            placeholder="Max"
+                            value="<%= filters.maxPrice || '' %>"
+                            min="0"
+                        >
+                    </div>
+                </div>
+                
+                <!-- Sort -->
+                <div class="filter-item">
+                    <label class="filter-label">Sort By</label>
+                    <select name="sort" class="form-select">
+                        <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+                        <option value="price-low" <%= filters.sort === 'price-low' ? 'selected' : '' %>>Price: Low to High</option>
+                        <option value="price-high" <%= filters.sort === 'price-high' ? 'selected' : '' %>>Price: High to Low</option>
+                        <option value="quantity" <%= filters.sort === 'quantity' ? 'selected' : '' %>>Quantity Available</option>
+                    </select>
+                </div>
+                
+                <!-- Filter Actions -->
+                <div class="filter-item filter-actions-bar">
+                    <button type="submit" class="btn btn-primary">
+                        🔍 Apply
+                    </button>
+                    <a href="/crops" class="btn btn-secondary">
+                        Clear
+                    </a>
+                </div>
+            </form>
+            
+            <!-- Mobile Filter Toggle -->
+            <button class="btn btn-outline mobile-filter-toggle" id="mobileFilterToggle">
+                ⚙️ Filters
+            </button>
+        </div>
+        
+        <!-- Results Header -->
+        <div class="results-header">
+            <p class="results-count">
+                Showing <strong><%= crops.length %></strong> of <strong><%= pagination.total %></strong> crops
+            </p>
+        </div>
+        
+        <!-- Crops Grid -->
+        <main class="crops-main">
+                
+                <% if (crops.length === 0) { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">🌾</div>
+                        <h3 class="empty-title">No crops found</h3>
+                        <p class="empty-text">
+                            Try adjusting your filters or check back later for new listings.
+                        </p>
+                        <a href="/crops" class="btn btn-primary">View All Crops</a>
+                    </div>
+                <% } else { %>
+                    <div class="crops-grid">
+                        <% crops.forEach(crop => { %>
+                            <div class="crop-card">
+                                <div class="crop-card-header">
+                                    <div class="crop-category-badge"><%= crop.category %></div>
+                                    <% if (crop.isOrganic) { %>
+                                        <span class="organic-badge">🌿 Organic</span>
+                                    <% } %>
+                                </div>
+                                
+                                <div class="crop-card-body">
+                                    <h3 class="crop-name"><%= crop.displayName %></h3>
+                                    
+                                    <div class="crop-farmer">
+                                        <span class="farmer-icon">👨‍🌾</span>
+                                        <span class="farmer-name"><%= crop.farmer.name %></span>
+                                        <% if (crop.location?.district) { %>
+                                            <span class="farmer-location">• <%= crop.location.district %></span>
+                                        <% } %>
+                                    </div>
+                                    
+                                    <div class="crop-details">
+                                        <div class="crop-quantity">
+                                            <span class="detail-label">Available</span>
+                                            <span class="detail-value"><%= crop.quantity %> <%= crop.unit %></span>
+                                        </div>
+                                        <div class="crop-price">
+                                            <span class="detail-label">Price</span>
+                                            <span class="detail-value price">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %>/<%= crop.unit %></span>
+                                        </div>
+                                    </div>
+                                    
+                                    <% if (crop.referenceMSP > 0) { %>
+                                        <div class="crop-msp">
+                                            <span class="msp-label">Ref. MSP:</span>
+                                            <span class="msp-value">₹<%= crop.referenceMSP.toLocaleString('en-IN') %></span>
+                                            <% 
+                                                const diff = ((crop.pricePerUnit - crop.referenceMSP) / crop.referenceMSP * 100).toFixed(0);
+                                                const diffClass = diff >= 0 ? 'positive' : 'negative';
+                                            %>
+                                            <span class="msp-diff <%= diffClass %>">
+                                                (<%= diff >= 0 ? '+' : '' %><%= diff %>%)
+                                            </span>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                
+                                <div class="crop-card-footer">
+                                    <a href="/crops/details/<%= crop._id %>" class="btn btn-primary btn-block">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <% if (pagination.totalPages > 1) { %>
+                        <div class="pagination">
+                            <% if (pagination.hasPrev) { %>
+                                <a href="/crops?page=<%= pagination.page - 1 %>&category=<%= filters.category || '' %>&search=<%= filters.search || '' %>&sort=<%= filters.sort || '' %>" class="pagination-btn">
+                                    ← Previous
+                                </a>
+                            <% } %>
+                            
+                            <div class="pagination-pages">
+                                <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+                                    <% if (i === pagination.page) { %>
+                                        <span class="pagination-page active"><%= i %></span>
+                                    <% } else if (Math.abs(i - pagination.page) <= 2 || i === 1 || i === pagination.totalPages) { %>
+                                        <a href="/crops?page=<%= i %>&category=<%= filters.category || '' %>&search=<%= filters.search || '' %>&sort=<%= filters.sort || '' %>" class="pagination-page">
+                                            <%= i %>
+                                        </a>
+                                    <% } else if (Math.abs(i - pagination.page) === 3) { %>
+                                        <span class="pagination-ellipsis">...</span>
+                                    <% } %>
+                                <% } %>
+                            </div>
+                            
+                            <% if (pagination.hasNext) { %>
+                                <a href="/crops?page=<%= pagination.page + 1 %>&category=<%= filters.category || '' %>&search=<%= filters.search || '' %>&sort=<%= filters.sort || '' %>" class="pagination-btn">
+                                    Next →
+                                </a>
+                            <% } %>
+                        </div>
+                    <% } %>
+                <% } %>
+            </main>
+        </div>
+</section>

@@ -1,0 +1,271 @@
+<!-- Order Details Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <nav class="breadcrumb breadcrumb-light">
+            <a href="/">Home</a>
+            <span class="separator">›</span>
+            <% if (isBuyer) { %>
+                <a href="/orders">My Orders</a>
+            <% } else { %>
+                <a href="/orders/received">Received Orders</a>
+            <% } %>
+            <span class="separator">›</span>
+            <span class="current"><%= order.orderNumber %></span>
+        </nav>
+        <h1 class="page-title">Order #<%= order.orderNumber %></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="order-details-grid">
+            <!-- Main Content -->
+            <div class="order-details-main">
+                <!-- Status Card -->
+                <div class="status-card status-<%= order.status %>">
+                    <div class="status-header">
+                        <span class="status-icon">
+                            <% if (order.status === 'pending') { %>⏳
+                            <% } else if (order.status === 'paid') { %>💳
+                            <% } else if (order.status === 'completed') { %>✅
+                            <% } else { %>❌
+                            <% } %>
+                        </span>
+                        <div class="status-info">
+                            <h2 class="status-title">
+                                <% if (order.status === 'pending') { %>Payment Pending
+                                <% } else if (order.status === 'paid') { %>Payment Confirmed
+                                <% } else if (order.status === 'completed') { %>Order Completed
+                                <% } else { %>Order Cancelled
+                                <% } %>
+                            </h2>
+                            <p class="status-description">
+                                <% if (order.status === 'pending') { %>
+                                    Complete payment to confirm your order
+                                <% } else if (order.status === 'paid') { %>
+                                    Payment received. <%= isFarmer ? 'Please prepare for delivery.' : 'Waiting for farmer to prepare.' %>
+                                <% } else if (order.status === 'completed') { %>
+                                    This order has been successfully completed
+                                <% } else { %>
+                                    This order was cancelled
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline -->
+                    <div class="order-timeline">
+                        <div class="timeline-step completed">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <span class="step-label">Order Placed</span>
+                                <span class="step-date">
+                                    <%= new Date(order.createdAt).toLocaleDateString('en-IN', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) %>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="timeline-step <%= order.status !== 'pending' && order.status !== 'cancelled' ? 'completed' : '' %>">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <span class="step-label">Payment Confirmed</span>
+                                <% if (order.paidAt) { %>
+                                    <span class="step-date">
+                                        <%= new Date(order.paidAt).toLocaleDateString('en-IN', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        }) %>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="timeline-step <%= order.status === 'completed' ? 'completed' : '' %>">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <span class="step-label">Completed</span>
+                                <% if (order.completedAt) { %>
+                                    <span class="step-date">
+                                        <%= new Date(order.completedAt).toLocaleDateString('en-IN', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        }) %>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Items -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Order Items</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="order-item">
+                            <div class="item-info">
+                                <h4 class="item-name"><%= order.crop ? order.crop.displayName : 'Crop Deleted' %></h4>
+                                <p class="item-meta">
+                                    <%= order.quantity %> <%= order.unit %> × ₹<%= order.pricePerUnit.toLocaleString('en-IN') %>
+                                </p>
+                            </div>
+                            <div class="item-total">
+                                ₹<%= order.totalAmount.toLocaleString('en-IN') %>
+                            </div>
+                        </div>
+                        
+                        <div class="order-totals">
+                            <div class="total-row">
+                                <span>Subtotal</span>
+                                <span>₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                            </div>
+                            <div class="total-row final">
+                                <span>Total Paid</span>
+                                <span>₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Delivery Address -->
+                <% if (order.deliveryAddress) { %>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📍 Delivery Address</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="address-block">
+                                <p class="address-street"><%= order.deliveryAddress.street %></p>
+                                <p class="address-city">
+                                    <%= order.deliveryAddress.city %>, <%= order.deliveryAddress.state %> - <%= order.deliveryAddress.pincode %>
+                                </p>
+                                <p class="address-phone">
+                                    <span class="phone-icon">📞</span>
+                                    <%= order.deliveryAddress.phone %>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+                
+                <!-- Notes -->
+                <% if (order.buyerNotes || order.farmerNotes) { %>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📝 Notes</h3>
+                        </div>
+                        <div class="card-body">
+                            <% if (order.buyerNotes) { %>
+                                <div class="note-block">
+                                    <span class="note-label">Buyer's Note:</span>
+                                    <p class="note-text"><%= order.buyerNotes %></p>
+                                </div>
+                            <% } %>
+                            <% if (order.farmerNotes) { %>
+                                <div class="note-block">
+                                    <span class="note-label">Farmer's Note:</span>
+                                    <p class="note-text"><%= order.farmerNotes %></p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+            
+            <!-- Sidebar -->
+            <aside class="order-details-sidebar">
+                <!-- Actions -->
+                <div class="action-card">
+                    <% if (isBuyer && order.status === 'pending') { %>
+                        <a href="/payment/checkout/<%= order._id %>" class="btn btn-primary btn-block btn-lg">
+                            💳 Pay Now
+                        </a>
+                        <form action="/orders/cancel/<%= order._id %>" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                            <button type="submit" class="btn btn-outline btn-block">
+                                Cancel Order
+                            </button>
+                        </form>
+                    <% } else if (isFarmer && order.status === 'paid') { %>
+                        <form action="/orders/complete/<%= order._id %>" method="POST">
+                            <button type="submit" class="btn btn-success btn-block btn-lg">
+                                ✅ Mark as Completed
+                            </button>
+                        </form>
+                        <p class="action-hint">Mark as completed once the order is delivered</p>
+                    <% } %>
+                    
+                    <% if (isBuyer) { %>
+                        <a href="/orders" class="btn btn-outline btn-block">← Back to Orders</a>
+                    <% } else { %>
+                        <a href="/orders/received" class="btn btn-outline btn-block">← Back to Orders</a>
+                    <% } %>
+                </div>
+                
+                <!-- Contact Info -->
+                <div class="contact-card">
+                    <h3 class="contact-title">
+                        <%= isBuyer ? 'Seller Details' : 'Buyer Details' %>
+                    </h3>
+                    <div class="contact-info">
+                        <div class="contact-avatar">
+                            <%= isBuyer ? order.farmer.name.charAt(0) : order.buyer.name.charAt(0) %>
+                        </div>
+                        <div class="contact-details">
+                            <h4 class="contact-name">
+                                <%= isBuyer ? order.farmer.name : order.buyer.name %>
+                            </h4>
+                            <% 
+                                const contactUser = isBuyer ? order.farmer : order.buyer;
+                                if (contactUser.phone) { 
+                            %>
+                                <p class="contact-phone">📞 <%= contactUser.phone %></p>
+                            <% } %>
+                            <% if (contactUser.address?.state) { %>
+                                <p class="contact-location">
+                                    📍 <%= contactUser.address?.district || '' %><%= contactUser.address?.district && contactUser.address?.state ? ', ' : '' %><%= contactUser.address?.state %>
+                                </p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Info -->
+                <% if (order.payment && order.payment.razorpayPaymentId) { %>
+                    <div class="payment-card">
+                        <h3 class="payment-title">💳 Payment Details</h3>
+                        <div class="payment-details">
+                            <div class="payment-row">
+                                <span>Payment ID</span>
+                                <span class="payment-id"><%= order.payment.razorpayPaymentId %></span>
+                            </div>
+                            <% if (order.payment.method) { %>
+                                <div class="payment-row">
+                                    <span>Method</span>
+                                    <span><%= order.payment.method.toUpperCase() %></span>
+                                </div>
+                            <% } %>
+                            <div class="payment-row">
+                                <span>Paid On</span>
+                                <span>
+                                    <%= new Date(order.paidAt).toLocaleDateString('en-IN', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        year: 'numeric'
+                                    }) %>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </aside>
+        </div>
+    </div>
+</section>

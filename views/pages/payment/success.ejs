@@ -1,0 +1,52 @@
+<!-- Payment Success Page -->
+<section class="result-section">
+    <div class="container">
+        <div class="result-card success">
+            <div class="result-icon">
+                <div class="icon-circle success">
+                    <span class="checkmark">✓</span>
+                </div>
+            </div>
+            
+            <h1 class="result-title">Payment Successful!</h1>
+            <p class="result-message">
+                Your payment for order <strong>#<%= order.orderNumber %></strong> has been confirmed.
+            </p>
+            
+            <div class="result-details">
+                <div class="detail-row">
+                    <span class="label">Crop</span>
+                    <span class="value"><%= order.crop.displayName %></span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Seller</span>
+                    <span class="value"><%= order.farmer.name %></span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Amount Paid</span>
+                    <span class="value amount">₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                </div>
+            </div>
+            
+            <div class="result-info">
+                <p>
+                    <span class="info-icon">📧</span>
+                    A confirmation has been recorded for your order.
+                </p>
+                <p>
+                    <span class="info-icon">📦</span>
+                    The farmer will prepare your order for delivery.
+                </p>
+            </div>
+            
+            <div class="result-actions">
+                <a href="/orders/<%= order._id %>" class="btn btn-primary btn-lg">
+                    View Order Details
+                </a>
+                <a href="/crops" class="btn btn-outline btn-lg">
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

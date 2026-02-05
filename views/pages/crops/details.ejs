@@ -1,0 +1,195 @@
+<!-- Crop Details Page -->
+<section class="section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="/">Home</a>
+            <span class="separator">›</span>
+            <a href="/crops">Browse Crops</a>
+            <span class="separator">›</span>
+            <span class="current"><%= crop.displayName %></span>
+        </nav>
+        
+        <div class="crop-details-grid">
+            <!-- Main Content -->
+            <div class="crop-details-main">
+                <div class="crop-details-card">
+                    <!-- Header -->
+                    <div class="crop-details-header">
+                        <div class="crop-badges">
+                            <span class="category-badge"><%= crop.category %></span>
+                            <% if (crop.isOrganic) { %>
+                                <span class="organic-badge">🌿 Organic</span>
+                            <% } %>
+                            <% if (!crop.isAvailable) { %>
+                                <span class="unavailable-badge">Not Available</span>
+                            <% } %>
+                        </div>
+                        <h1 class="crop-details-title"><%= crop.displayName %></h1>
+                        <p class="crop-views">👁️ <%= crop.views %> views</p>
+                    </div>
+                    
+                    <!-- Price Section -->
+                    <div class="price-section">
+                        <div class="main-price">
+                            <span class="price-label">Price</span>
+                            <span class="price-value">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                            <span class="price-unit">per <%= crop.unit %></span>
+                        </div>
+                        
+                        <% if (crop.referenceMSP > 0) { %>
+                            <div class="msp-comparison">
+                                <div class="msp-info">
+                                    <span class="msp-label">Reference MSP</span>
+                                    <span class="msp-value">₹<%= crop.referenceMSP.toLocaleString('en-IN') %>/<%= crop.unit %></span>
+                                </div>
+                                <% 
+                                    const diff = ((crop.pricePerUnit - crop.referenceMSP) / crop.referenceMSP * 100).toFixed(1);
+                                    const diffClass = diff >= 0 ? 'positive' : 'negative';
+                                %>
+                                <div class="msp-diff-display <%= diffClass %>">
+                                    <span class="diff-value"><%= diff >= 0 ? '+' : '' %><%= diff %>%</span>
+                                    <span class="diff-label"><%= diff >= 0 ? 'above' : 'below' %> MSP</span>
+                                </div>
+                            </div>
+                            <p class="msp-disclaimer">
+                                ⚠️ MSP shown is for reference only. It does not represent actual government procurement price.
+                            </p>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Quantity & Total -->
+                    <div class="quantity-section">
+                        <div class="quantity-available">
+                            <span class="label">Available Quantity</span>
+                            <span class="value"><%= crop.quantity.toLocaleString('en-IN') %> <%= crop.unit %></span>
+                        </div>
+                        <div class="total-value">
+                            <span class="label">Total Value</span>
+                            <span class="value">₹<%= (crop.quantity * crop.pricePerUnit).toLocaleString('en-IN') %></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <% if (crop.description) { %>
+                        <div class="description-section">
+                            <h3 class="section-title">Description</h3>
+                            <p class="description-text"><%= crop.description %></p>
+                        </div>
+                    <% } %>
+                    
+                    <!-- Additional Info -->
+                    <div class="info-section">
+                        <h3 class="section-title">Details</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Category</span>
+                                <span class="info-value"><%= crop.category.charAt(0).toUpperCase() + crop.category.slice(1) %></span>
+                            </div>
+                            <% if (crop.harvestDate) { %>
+                                <div class="info-item">
+                                    <span class="info-label">Harvest Date</span>
+                                    <span class="info-value">
+                                        <%= new Date(crop.harvestDate).toLocaleDateString('en-IN', { 
+                                            day: 'numeric',
+                                            month: 'short', 
+                                            year: 'numeric' 
+                                        }) %>
+                                    </span>
+                                </div>
+                            <% } %>
+                            <div class="info-item">
+                                <span class="info-label">Listed On</span>
+                                <span class="info-value">
+                                    <%= new Date(crop.createdAt).toLocaleDateString('en-IN', { 
+                                        day: 'numeric',
+                                        month: 'short', 
+                                        year: 'numeric' 
+                                    }) %>
+                                </span>
+                            </div>
+                            <% if (crop.location?.state || crop.location?.district) { %>
+                                <div class="info-item">
+                                    <span class="info-label">Location</span>
+                                    <span class="info-value">
+                                        <%= crop.location.district || '' %><%= crop.location.district && crop.location.state ? ', ' : '' %><%= crop.location.state || '' %>
+                                    </span>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <aside class="crop-details-sidebar">
+                <!-- Farmer Card -->
+                <div class="farmer-card">
+                    <h3 class="card-title">Seller Information</h3>
+                    <div class="farmer-info">
+                        <div class="farmer-avatar">
+                            <%= crop.farmer.name.charAt(0).toUpperCase() %>
+                        </div>
+                        <div class="farmer-details">
+                            <h4 class="farmer-name"><%= crop.farmer.name %></h4>
+                            <span class="farmer-badge">Verified Farmer</span>
+                        </div>
+                    </div>
+                    <% if (crop.farmer.address?.state || crop.farmer.address?.district) { %>
+                        <div class="farmer-location">
+                            <span class="location-icon">📍</span>
+                            <span class="location-text">
+                                <%= crop.farmer.address?.district || '' %><%= crop.farmer.address?.district && crop.farmer.address?.state ? ', ' : '' %><%= crop.farmer.address?.state || '' %>
+                            </span>
+                        </div>
+                    <% } %>
+                    <p class="farmer-since">
+                        Member since <%= new Date(crop.farmer.createdAt).toLocaleDateString('en-IN', { 
+                            month: 'short', 
+                            year: 'numeric' 
+                        }) %>
+                    </p>
+                </div>
+                
+                <!-- Action Card -->
+                <div class="action-card">
+                    <% if (!user) { %>
+                        <p class="action-message">Log in to place an order</p>
+                        <a href="/auth/login" class="btn btn-primary btn-block">Login to Order</a>
+                        <a href="/auth/register" class="btn btn-outline btn-block">Create Account</a>
+                    <% } else if (user.role === 'farmer') { %>
+                        <p class="action-message">Farmers cannot place orders</p>
+                        <a href="/crops" class="btn btn-outline btn-block">Browse Other Crops</a>
+                    <% } else if (user.id === crop.farmer._id.toString()) { %>
+                        <p class="action-message">This is your listing</p>
+                        <a href="/crops/edit/<%= crop._id %>" class="btn btn-outline btn-block">Edit Listing</a>
+                    <% } else if (!crop.isAvailable) { %>
+                        <p class="action-message">This crop is currently unavailable</p>
+                        <a href="/crops" class="btn btn-outline btn-block">Browse Other Crops</a>
+                    <% } else { %>
+                        <a href="/orders/new/<%= crop._id %>" class="btn btn-primary btn-block btn-lg">
+                            🛒 Place Order
+                        </a>
+                        <p class="action-hint">Secure payment via Razorpay</p>
+                    <% } %>
+                </div>
+            </aside>
+        </div>
+        
+        <!-- Related Crops -->
+        <% if (relatedCrops && relatedCrops.length > 0) { %>
+            <section class="related-section">
+                <h2 class="section-title">Similar Crops</h2>
+                <div class="related-grid">
+                    <% relatedCrops.forEach(relatedCrop => { %>
+                        <a href="/crops/details/<%= relatedCrop._id %>" class="related-card">
+                            <div class="related-name"><%= relatedCrop.displayName %></div>
+                            <div class="related-price">₹<%= relatedCrop.pricePerUnit.toLocaleString('en-IN') %>/<%= relatedCrop.unit %></div>
+                            <div class="related-farmer">by <%= relatedCrop.farmer.name %></div>
+                        </a>
+                    <% }); %>
+                </div>
+            </section>
+        <% } %>
+    </div>
+</section>

@@ -1,0 +1,178 @@
+<!-- Registration Page -->
+<section class="auth-section">
+    <div class="auth-card auth-card-wide">
+            <div class="auth-header">
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join AgriSetu as a Farmer or Buyer</p>
+            </div>
+            
+            <form action="/auth/register" method="POST" class="auth-form" id="registerForm">
+                <!-- Role Selection -->
+                <div class="form-group">
+                    <label class="form-label">I want to</label>
+                    <div class="role-selector">
+                        <label class="role-option">
+                            <input type="radio" name="role" value="farmer" required>
+                            <div class="role-card">
+                                <span class="role-icon">🧑‍🌾</span>
+                                <span class="role-title">Sell as Farmer</span>
+                                <span class="role-description">List and sell my crops</span>
+                            </div>
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="role" value="buyer" required>
+                            <div class="role-card">
+                                <span class="role-icon">🛒</span>
+                                <span class="role-title">Buy as Buyer</span>
+                                <span class="role-description">Purchase crops directly</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                            required
+                            minlength="2"
+                            maxlength="50"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="you@example.com"
+                            required
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input" 
+                                placeholder="Min 6 characters"
+                                required
+                                minlength="6"
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="confirmPassword" 
+                                name="confirmPassword" 
+                                class="form-input" 
+                                placeholder="Re-enter password"
+                                required
+                                minlength="6"
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number <span class="optional">(Optional)</span></label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        class="form-input" 
+                        placeholder="10-digit mobile number"
+                        pattern="[0-9]{10}"
+                    >
+                </div>
+                
+                <div class="form-section-title">Location Details <span class="optional">(Optional)</span></div>
+                
+                <div class="form-row form-row-three">
+                    <div class="form-group">
+                        <label for="state" class="form-label">State</label>
+                        <input 
+                            type="text" 
+                            id="state" 
+                            name="state" 
+                            class="form-input" 
+                            placeholder="e.g., Maharashtra"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="district" class="form-label">District</label>
+                        <input 
+                            type="text" 
+                            id="district" 
+                            name="district" 
+                            class="form-input" 
+                            placeholder="e.g., Pune"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="village" class="form-label">Village/Town</label>
+                        <input 
+                            type="text" 
+                            id="village" 
+                            name="village" 
+                            class="form-input" 
+                            placeholder="e.g., Junnar"
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" required>
+                        <span>I agree to the terms of service and understand that MSP prices are for reference only</span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/auth/login" class="auth-link">Log in here</a></p>
+            </div>
+        </div>
+</section>
+
+<script>
+    // Client-side password match validation
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            document.getElementById('confirmPassword').focus();
+        }
+    });
+</script>

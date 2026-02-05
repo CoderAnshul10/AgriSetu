@@ -1,0 +1,162 @@
+<!-- Profile Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your account details</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="profile-grid">
+            <!-- Profile Sidebar -->
+            <div class="profile-sidebar">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <%= profile.name.charAt(0).toUpperCase() %>
+                    </div>
+                    <h2 class="profile-name"><%= profile.name %></h2>
+                    <span class="profile-role-badge <%= profile.role %>">
+                        <%= profile.role.charAt(0).toUpperCase() + profile.role.slice(1) %>
+                    </span>
+                    <p class="profile-email"><%= profile.email %></p>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <span class="stat-label">Member Since</span>
+                            <span class="stat-value">
+                                <%= new Date(profile.createdAt).toLocaleDateString('en-IN', { 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                }) %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div class="profile-links">
+                    <% if (profile.role === 'farmer') { %>
+                        <a href="/crops/my-listings" class="profile-link">
+                            <span class="link-icon">📦</span>
+                            <span>My Listings</span>
+                        </a>
+                        <a href="/crops/new" class="profile-link">
+                            <span class="link-icon">➕</span>
+                            <span>Add Crop</span>
+                        </a>
+                        <a href="/orders/received" class="profile-link">
+                            <span class="link-icon">📋</span>
+                            <span>Received Orders</span>
+                        </a>
+                    <% } else { %>
+                        <a href="/crops" class="profile-link">
+                            <span class="link-icon">🛒</span>
+                            <span>Browse Crops</span>
+                        </a>
+                        <a href="/orders" class="profile-link">
+                            <span class="link-icon">📋</span>
+                            <span>My Orders</span>
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Profile Form -->
+            <div class="profile-main">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Edit Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <form action="/auth/profile" method="POST" class="profile-form">
+                            <div class="form-group">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input 
+                                    type="text" 
+                                    id="name" 
+                                    name="name" 
+                                    class="form-input" 
+                                    value="<%= profile.name %>"
+                                    required
+                                    minlength="2"
+                                    maxlength="50"
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input 
+                                    type="email" 
+                                    class="form-input form-input-disabled" 
+                                    value="<%= profile.email %>"
+                                    disabled
+                                >
+                                <small class="form-hint">Email cannot be changed</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone" 
+                                    class="form-input" 
+                                    value="<%= profile.phone || '' %>"
+                                    placeholder="10-digit mobile number"
+                                    pattern="[0-9]{10}"
+                                >
+                            </div>
+                            
+                            <div class="form-section-title">Location Details</div>
+                            
+                            <div class="form-row form-row-three">
+                                <div class="form-group">
+                                    <label for="state" class="form-label">State</label>
+                                    <input 
+                                        type="text" 
+                                        id="state" 
+                                        name="state" 
+                                        class="form-input" 
+                                        value="<%= profile.address?.state || '' %>"
+                                        placeholder="e.g., Maharashtra"
+                                    >
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="district" class="form-label">District</label>
+                                    <input 
+                                        type="text" 
+                                        id="district" 
+                                        name="district" 
+                                        class="form-input" 
+                                        value="<%= profile.address?.district || '' %>"
+                                        placeholder="e.g., Pune"
+                                    >
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="village" class="form-label">Village/Town</label>
+                                    <input 
+                                        type="text" 
+                                        id="village" 
+                                        name="village" 
+                                        class="form-input" 
+                                        value="<%= profile.address?.village || '' %>"
+                                        placeholder="e.g., Junnar"
+                                    >
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

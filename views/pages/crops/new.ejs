@@ -1,0 +1,225 @@
+<!-- Add New Crop Listing -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">Add New Crop Listing</h1>
+        <p class="page-subtitle">List your crop for buyers to discover</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="form-container">
+            <form action="/crops/new" method="POST" class="crop-form">
+                <!-- Basic Info -->
+                <div class="form-card">
+                    <h3 class="form-card-title">📋 Basic Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="displayName" class="form-label">Crop Name *</label>
+                            <input 
+                                type="text" 
+                                id="displayName" 
+                                name="displayName" 
+                                class="form-input" 
+                                placeholder="e.g., Wheat, Paddy, Maize"
+                                required
+                                list="cropSuggestions"
+                            >
+                            <datalist id="cropSuggestions">
+                                <option value="Wheat">
+                                <option value="Paddy">
+                                <option value="Maize">
+                                <option value="Jowar">
+                                <option value="Bajra">
+                                <option value="Ragi">
+                                <option value="Arhar (Tur Dal)">
+                                <option value="Moong">
+                                <option value="Urad">
+                                <option value="Groundnut">
+                                <option value="Soybean">
+                                <option value="Sunflower">
+                                <option value="Cotton">
+                                <option value="Sugarcane">
+                                <option value="Mustard">
+                                <option value="Gram (Chana)">
+                                <option value="Lentil (Masoor)">
+                                <option value="Potato">
+                                <option value="Onion">
+                                <option value="Tomato">
+                            </datalist>
+                            <small class="form-hint">Start typing to see suggestions with MSP reference</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="category" class="form-label">Category *</label>
+                            <select id="category" name="category" class="form-select" required>
+                                <option value="">Select category</option>
+                                <% categories.forEach(cat => { %>
+                                    <option value="<%= cat %>">
+                                        <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea 
+                            id="description" 
+                            name="description" 
+                            class="form-textarea" 
+                            rows="4"
+                            placeholder="Describe your crop quality, variety, growing conditions, etc."
+                            maxlength="500"
+                        ></textarea>
+                        <small class="form-hint character-count">0/500 characters</small>
+                    </div>
+                </div>
+                
+                <!-- Quantity & Pricing -->
+                <div class="form-card">
+                    <h3 class="form-card-title">💰 Quantity & Pricing</h3>
+                    
+                    <div class="form-row form-row-three">
+                        <div class="form-group">
+                            <label for="quantity" class="form-label">Quantity Available *</label>
+                            <input 
+                                type="number" 
+                                id="quantity" 
+                                name="quantity" 
+                                class="form-input" 
+                                placeholder="e.g., 100"
+                                required
+                                min="1"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="unit" class="form-label">Unit *</label>
+                            <select id="unit" name="unit" class="form-select" required>
+                                <option value="kg">Kilogram (kg)</option>
+                                <option value="quintal">Quintal (100 kg)</option>
+                                <option value="ton">Ton (1000 kg)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pricePerUnit" class="form-label">Price per Unit (₹) *</label>
+                            <input 
+                                type="number" 
+                                id="pricePerUnit" 
+                                name="pricePerUnit" 
+                                class="form-input" 
+                                placeholder="e.g., 2500"
+                                required
+                                min="1"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- MSP Reference Display -->
+                    <div class="msp-reference-box" id="mspReferenceBox" style="display: none;">
+                        <div class="msp-reference-content">
+                            <span class="msp-icon">📊</span>
+                            <div class="msp-info">
+                                <span class="msp-label">Reference MSP for <span id="mspCropName"></span>:</span>
+                                <span class="msp-value" id="mspValue"></span>
+                            </div>
+                        </div>
+                        <p class="msp-note">This is for reference only and will be displayed to buyers.</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="isOrganic" id="isOrganic">
+                            <span>🌿 This is organically grown (no chemical pesticides/fertilizers)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Additional Details -->
+                <div class="form-card">
+                    <h3 class="form-card-title">📍 Additional Details</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="harvestDate" class="form-label">Harvest Date</label>
+                            <input 
+                                type="date" 
+                                id="harvestDate" 
+                                name="harvestDate" 
+                                class="form-input"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="state" class="form-label">State</label>
+                            <input 
+                                type="text" 
+                                id="state" 
+                                name="state" 
+                                class="form-input" 
+                                placeholder="e.g., Maharashtra"
+                                value="<%= user.address?.state || '' %>"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="district" class="form-label">District</label>
+                            <input 
+                                type="text" 
+                                id="district" 
+                                name="district" 
+                                class="form-input" 
+                                placeholder="e.g., Pune"
+                                value="<%= user.address?.district || '' %>"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="form-actions">
+                    <a href="/crops/my-listings" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        📤 Publish Listing
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    // MSP Reference Data
+    const mspReference = <%- JSON.stringify(mspReference) %>;
+    
+    // Show MSP reference when crop name is entered
+    const displayNameInput = document.getElementById('displayName');
+    const mspBox = document.getElementById('mspReferenceBox');
+    const mspCropName = document.getElementById('mspCropName');
+    const mspValue = document.getElementById('mspValue');
+    
+    displayNameInput.addEventListener('input', function() {
+        const cropName = this.value.toLowerCase().trim();
+        const msp = mspReference[cropName];
+        
+        if (msp && msp > 0) {
+            mspCropName.textContent = this.value;
+            mspValue.textContent = '₹' + msp.toLocaleString('en-IN') + '/unit';
+            mspBox.style.display = 'block';
+        } else {
+            mspBox.style.display = 'none';
+        }
+    });
+    
+    // Character count for description
+    const descriptionTextarea = document.getElementById('description');
+    const charCount = document.querySelector('.character-count');
+    
+    descriptionTextarea.addEventListener('input', function() {
+        charCount.textContent = this.value.length + '/500 characters';
+    });
+</script>

@@ -1,0 +1,244 @@
+<!-- Place Order Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <h1 class="page-title">Place Order</h1>
+        <p class="page-subtitle">Complete your order for <%= crop.displayName %></p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="order-form-grid">
+            <!-- Order Form -->
+            <div class="order-form-main">
+                <form action="/orders/new/<%= crop._id %>" method="POST" class="order-form" id="orderForm">
+                    <!-- Quantity Selection -->
+                    <div class="form-card">
+                        <h3 class="form-card-title">📦 Order Details</h3>
+                        
+                        <div class="crop-summary">
+                            <div class="crop-info">
+                                <h4 class="crop-name"><%= crop.displayName %></h4>
+                                <p class="crop-seller">by <%= crop.farmer.name %></p>
+                            </div>
+                            <div class="crop-pricing">
+                                <span class="price">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                                <span class="unit">per <%= crop.unit %></span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quantity" class="form-label">Quantity (<%= crop.unit %>) *</label>
+                            <div class="quantity-input-wrapper">
+                                <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                                <input 
+                                    type="number" 
+                                    id="quantity" 
+                                    name="quantity" 
+                                    class="form-input qty-input" 
+                                    value="1"
+                                    min="1"
+                                    max="<%= crop.quantity %>"
+                                    required
+                                    onchange="updateTotal()"
+                                >
+                                <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                            </div>
+                            <small class="form-hint">Maximum available: <%= crop.quantity %> <%= crop.unit %></small>
+                        </div>
+                        
+                        <div class="order-total-preview">
+                            <div class="total-row">
+                                <span>Subtotal</span>
+                                <span id="subtotalDisplay">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                            </div>
+                            <div class="total-row total-final">
+                                <span>Total Amount</span>
+                                <span id="totalDisplay">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery Address -->
+                    <div class="form-card">
+                        <h3 class="form-card-title">📍 Delivery Address</h3>
+                        
+                        <div class="form-group">
+                            <label for="street" class="form-label">Street Address *</label>
+                            <input 
+                                type="text" 
+                                id="street" 
+                                name="street" 
+                                class="form-input" 
+                                placeholder="House/Building number, Street name"
+                                required
+                                minlength="5"
+                            >
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city" class="form-label">City *</label>
+                                <input 
+                                    type="text" 
+                                    id="city" 
+                                    name="city" 
+                                    class="form-input" 
+                                    placeholder="City name"
+                                    required
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="state" class="form-label">State *</label>
+                                <input 
+                                    type="text" 
+                                    id="state" 
+                                    name="state" 
+                                    class="form-input" 
+                                    placeholder="State"
+                                    required
+                                    value="<%= user.address?.state || '' %>"
+                                >
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pincode" class="form-label">Pincode *</label>
+                                <input 
+                                    type="text" 
+                                    id="pincode" 
+                                    name="pincode" 
+                                    class="form-input" 
+                                    placeholder="6-digit pincode"
+                                    required
+                                    pattern="[0-9]{6}"
+                                    maxlength="6"
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone" 
+                                    class="form-input" 
+                                    placeholder="10-digit mobile"
+                                    required
+                                    pattern="[0-9]{10}"
+                                    maxlength="10"
+                                    value="<%= user.phone || '' %>"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="form-card">
+                        <h3 class="form-card-title">📝 Additional Notes</h3>
+                        
+                        <div class="form-group">
+                            <label for="notes" class="form-label">Order Notes (Optional)</label>
+                            <textarea 
+                                id="notes" 
+                                name="notes" 
+                                class="form-textarea" 
+                                rows="3"
+                                placeholder="Any special instructions for the farmer..."
+                                maxlength="300"
+                            ></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit -->
+                    <div class="form-actions">
+                        <a href="/crops/details/<%= crop._id %>" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Proceed to Payment →
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Order Summary Sidebar -->
+            <aside class="order-sidebar">
+                <div class="summary-card sticky">
+                    <h3 class="summary-title">Order Summary</h3>
+                    
+                    <div class="summary-crop">
+                        <span class="crop-name"><%= crop.displayName %></span>
+                        <% if (crop.isOrganic) { %>
+                            <span class="organic-badge">🌿 Organic</span>
+                        <% } %>
+                    </div>
+                    
+                    <div class="summary-seller">
+                        <span class="label">Seller:</span>
+                        <span class="value"><%= crop.farmer.name %></span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row">
+                        <span>Price per <%= crop.unit %></span>
+                        <span>₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Quantity</span>
+                        <span id="qtyDisplay">1 <%= crop.unit %></span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span id="sidebarTotal">₹<%= crop.pricePerUnit.toLocaleString('en-IN') %></span>
+                    </div>
+                    
+                    <% if (crop.referenceMSP > 0) { %>
+                        <div class="summary-msp">
+                            <span class="msp-label">Ref. MSP:</span>
+                            <span class="msp-value">₹<%= crop.referenceMSP.toLocaleString('en-IN') %>/<%= crop.unit %></span>
+                        </div>
+                    <% } %>
+                    
+                    <div class="payment-info">
+                        <span class="payment-icon">🔒</span>
+                        <span class="payment-text">Secure payment via Razorpay</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script>
+    const pricePerUnit = <%= crop.pricePerUnit %>;
+    const maxQty = <%= crop.quantity %>;
+    const unit = '<%= crop.unit %>';
+    
+    function changeQty(delta) {
+        const input = document.getElementById('quantity');
+        let newVal = parseInt(input.value) + delta;
+        if (newVal < 1) newVal = 1;
+        if (newVal > maxQty) newVal = maxQty;
+        input.value = newVal;
+        updateTotal();
+    }
+    
+    function updateTotal() {
+        const qty = parseInt(document.getElementById('quantity').value) || 1;
+        const total = qty * pricePerUnit;
+        const formatted = '₹' + total.toLocaleString('en-IN');
+        
+        document.getElementById('subtotalDisplay').textContent = formatted;
+        document.getElementById('totalDisplay').textContent = formatted;
+        document.getElementById('sidebarTotal').textContent = formatted;
+        document.getElementById('qtyDisplay').textContent = qty + ' ' + unit;
+    }
+    
+    document.getElementById('quantity').addEventListener('input', updateTotal);
+</script>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2d7a4f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4a9d6e;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="url(#grad)"/>
+  <!-- Wheat/grain symbol -->
+  <g fill="#ffffff" transform="translate(25, 20)">
+    <!-- Central stalk -->
+    <ellipse cx="25" cy="12" rx="5" ry="8"/>
+    <ellipse cx="25" cy="26" rx="5" ry="8"/>
+    <ellipse cx="25" cy="40" rx="5" ry="8"/>
+    <!-- Left grains -->
+    <ellipse cx="15" cy="18" rx="5" ry="8" transform="rotate(-30, 15, 18)"/>
+    <ellipse cx="15" cy="34" rx="5" ry="8" transform="rotate(-30, 15, 34)"/>
+    <!-- Right grains -->
+    <ellipse cx="35" cy="18" rx="5" ry="8" transform="rotate(30, 35, 18)"/>
+    <ellipse cx="35" cy="34" rx="5" ry="8" transform="rotate(30, 35, 34)"/>
+    <!-- Stem -->
+    <rect x="23" y="48" width="4" height="15" rx="2"/>
+  </g>
+</svg>

@@ -1,0 +1,146 @@
+<!-- Farmer Orders Page -->
+<section class="page-header page-header-small">
+    <div class="container">
+        <div class="page-header-content">
+            <div>
+                <h1 class="page-title">Received Orders</h1>
+                <p class="page-subtitle">Manage orders from buyers</p>
+            </div>
+            <div class="header-stats">
+                <div class="earnings-display">
+                    <span class="earnings-label">Total Earnings</span>
+                    <span class="earnings-value">₹<%= totalEarnings.toLocaleString('en-IN') %></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid stats-grid-four">
+            <div class="stat-card">
+                <div class="stat-icon pending">⏳</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.pending %></span>
+                    <span class="stat-label">Pending Payment</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon paid">💳</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.paid %></span>
+                    <span class="stat-label">Ready to Ship</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">✅</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.completed %></span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon total">📦</div>
+                <div class="stat-content">
+                    <span class="stat-number"><%= stats.total %></span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="/orders/received" class="filter-tab <%= currentFilter === 'all' ? 'active' : '' %>">All</a>
+            <a href="/orders/received?status=pending" class="filter-tab <%= currentFilter === 'pending' ? 'active' : '' %>">Pending</a>
+            <a href="/orders/received?status=paid" class="filter-tab <%= currentFilter === 'paid' ? 'active' : '' %>">Paid</a>
+            <a href="/orders/received?status=completed" class="filter-tab <%= currentFilter === 'completed' ? 'active' : '' %>">Completed</a>
+        </div>
+        
+        <% if (orders.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3 class="empty-title">No orders yet</h3>
+                <p class="empty-text">
+                    When buyers order your crops, they'll appear here.
+                </p>
+                <a href="/crops/my-listings" class="btn btn-primary btn-lg">View My Listings</a>
+            </div>
+        <% } else { %>
+            <div class="orders-list">
+                <% orders.forEach(order => { %>
+                    <div class="order-card order-card-farmer">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-number">#<%= order.orderNumber %></span>
+                                <span class="order-date">
+                                    <%= new Date(order.createdAt).toLocaleDateString('en-IN', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) %>
+                                </span>
+                            </div>
+                            <span class="order-status status-<%= order.status %>">
+                                <%= order.status.charAt(0).toUpperCase() + order.status.slice(1) %>
+                            </span>
+                        </div>
+                        
+                        <div class="order-body">
+                            <div class="order-crop">
+                                <h4 class="crop-name"><%= order.crop ? order.crop.displayName : 'Crop Deleted' %></h4>
+                                <p class="buyer-name">
+                                    <span class="buyer-icon">👤</span>
+                                    Buyer: <%= order.buyer ? order.buyer.name : 'Unknown' %>
+                                </p>
+                            </div>
+                            
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <span class="label">Quantity</span>
+                                    <span class="value"><%= order.quantity %> <%= order.unit %></span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Amount</span>
+                                    <span class="value price">₹<%= order.totalAmount.toLocaleString('en-IN') %></span>
+                                </div>
+                            </div>
+                            
+                            <% if (order.deliveryAddress) { %>
+                                <div class="delivery-address">
+                                    <span class="address-label">📍 Delivery:</span>
+                                    <span class="address-text">
+                                        <%= order.deliveryAddress.city %>, <%= order.deliveryAddress.state %> - <%= order.deliveryAddress.pincode %>
+                                    </span>
+                                </div>
+                            <% } %>
+                        </div>
+                        
+                        <div class="order-footer">
+                            <% if (order.status === 'paid') { %>
+                                <form action="/orders/complete/<%= order._id %>" method="POST" class="inline-form">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        ✅ Mark as Completed
+                                    </button>
+                                </form>
+                            <% } %>
+                            <a href="/orders/<%= order._id %>" class="btn btn-outline btn-sm">View Details</a>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+        
+        <!-- Quick Link -->
+        <div class="quick-links">
+            <a href="/crops/my-listings" class="quick-link">
+                <span class="quick-icon">📦</span>
+                <span class="quick-text">Manage My Listings</span>
+                <span class="quick-arrow">→</span>
+            </a>
+        </div>
+    </div>
+</section>

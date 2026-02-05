@@ -1,0 +1,100 @@
+<header class="navbar">
+    <div class="container">
+        <div class="navbar-inner">
+            <!-- Logo -->
+            <a href="/" class="navbar-logo">
+                <span class="logo-icon">🌾</span>
+                <span class="logo-text">Agri<span class="logo-highlight">Setu</span></span>
+            </a>
+            
+            <!-- Mobile menu toggle -->
+            <button class="navbar-toggle" id="navbarToggle" aria-label="Toggle navigation">
+                <span class="toggle-bar"></span>
+                <span class="toggle-bar"></span>
+                <span class="toggle-bar"></span>
+            </button>
+            
+            <!-- Navigation links -->
+            <nav class="navbar-menu" id="navbarMenu">
+                <ul class="navbar-nav">
+                    <% if (!locals.user) { %>
+                        <li class="nav-item">
+                            <a href="/" class="nav-link">Home</a>
+                        </li>
+                    <% } %>
+                    <% if (locals.user && locals.user.role === 'farmer') { %>
+                        <li class="nav-item">
+                            <a href="/crops/my-listings" class="nav-link">My Listings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/orders/received" class="nav-link">Orders</a>
+                        </li>
+                    <% } else if (locals.user && locals.user.role === 'buyer') { %>
+                        <li class="nav-item">
+                            <a href="/crops" class="nav-link">Browse Crops</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/orders" class="nav-link">My Orders</a>
+                        </li>
+                    <% } else { %>
+                        <li class="nav-item">
+                            <a href="/crops" class="nav-link">Browse Crops</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/about" class="nav-link">About</a>
+                        </li>
+                    <% } %>
+                </ul>
+                
+                <!-- Auth section -->
+                <div class="navbar-auth">
+                    <% if (user) { %>
+                        <div class="user-dropdown">
+                            <button class="user-dropdown-toggle" id="userDropdown">
+                                <span class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></span>
+                                <span class="user-name"><%= user.name %></span>
+                                <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div class="dropdown-menu" id="dropdownMenu">
+                                <div class="dropdown-header">
+                                    <span class="user-role-badge <%= user.role %>">
+                                        <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                                    </span>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <% if (user.role === 'farmer') { %>
+                                    <a href="/crops/my-listings" class="dropdown-item">
+                                        <span class="dropdown-icon">📦</span> My Listings
+                                    </a>
+                                    <a href="/crops/new" class="dropdown-item">
+                                        <span class="dropdown-icon">➕</span> Add Crop
+                                    </a>
+                                    <a href="/orders/received" class="dropdown-item">
+                                        <span class="dropdown-icon">📋</span> Received Orders
+                                    </a>
+                                <% } else { %>
+                                    <a href="/crops" class="dropdown-item">
+                                        <span class="dropdown-icon">🛒</span> Browse Crops
+                                    </a>
+                                    <a href="/orders" class="dropdown-item">
+                                        <span class="dropdown-icon">📋</span> My Orders
+                                    </a>
+                                <% } %>
+                                <div class="dropdown-divider"></div>
+                                <a href="/auth/profile" class="dropdown-item">
+                                    <span class="dropdown-icon">👤</span> Profile
+                                </a>
+                                <a href="/auth/logout" class="dropdown-item dropdown-item-danger">
+                                    <span class="dropdown-icon">🚪</span> Logout
+                                </a>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-outline">Login</a>
+                        <a href="/auth/register" class="btn btn-primary">Register</a>
+                    <% } %>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
