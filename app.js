@@ -15,6 +15,8 @@ const { errorHandler, notFound } = require('./middleware/errorHandler');
 const app = express();
 connectDB();
 
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

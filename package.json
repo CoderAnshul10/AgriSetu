@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "AgriSetu - Farmer to Buyer Marketplace for transparent crop trading",
   "main": "app.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js"
